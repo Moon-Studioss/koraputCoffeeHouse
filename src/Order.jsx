@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { flavours, menu, photos } from './content'
+import { menu, photos } from './content'
 import { Img, Stamp, lenis } from './ui'
 import { addLine, changeQty, lineKey, nextToken, totals } from './cart'
 import { useAppMeta, useOrders, useSession } from './orders'
@@ -56,8 +56,8 @@ function Choice({ group, label, checked, onChange }) {
 function Options({ item, cat, onAdd }) {
   const options = item.name.includes(' / ') ? item.name.split(' / ') : null
   const [option, setOption] = useState(options?.[0])
-  const [flavour, setFlavour] = useState('')
-  const unit = item.price + (flavour ? flavours.price : 0)
+  const [extra, setExtra] = useState('')
+  const unit = item.price + (extra ? cat.extra.price : 0)
   return (
     <div className="sheet-body">
       <h2 className="o-sheet-title">{options ? singular(cat.name) : item.name}</h2>
@@ -69,12 +69,14 @@ function Options({ item, cat, onAdd }) {
           ))}
         </fieldset>
       )}
-      {cat.flavours && (
+      {cat.extra && (
         <fieldset className="o-choices">
-          <legend>Add a flavour, ₹{flavours.price}</legend>
-          <Choice group="flavour" label="No flavour" checked={!flavour} onChange={() => setFlavour('')} />
-          {flavours.names.map((f) => (
-            <Choice key={f} group="flavour" label={f} checked={flavour === f} onChange={() => setFlavour(f)} />
+          <legend>
+            {cat.extra.label}, ₹{cat.extra.price}
+          </legend>
+          <Choice group="extra" label="None" checked={!extra} onChange={() => setExtra('')} />
+          {cat.extra.names.map((f) => (
+            <Choice key={f} group="extra" label={f} checked={extra === f} onChange={() => setExtra(f)} />
           ))}
         </fieldset>
       )}
@@ -82,10 +84,10 @@ function Options({ item, cat, onAdd }) {
         className="o-btn"
         onClick={(e) =>
           onAdd({
-            key: lineKey(item.name, option, flavour),
+            key: lineKey(item.name, option, extra),
             item: item.name,
             name: option ? `${option} ${singular(cat.name)}` : item.name,
-            detail: flavour && `with ${flavour}`,
+            detail: extra && `with ${extra}`,
             unit,
           }, e.currentTarget)
         }
@@ -103,7 +105,7 @@ function Category({ cat, cart, add, change, choose }) {
       {cat.desc && <p>{cat.desc}</p>}
       <ul>
         {cat.items.map((item) => {
-          const simple = !cat.flavours && !item.name.includes(' / ')
+          const simple = !cat.extra && !item.name.includes(' / ')
           const key = lineKey(item.name)
           const inCart = cart.filter((l) => l.item === item.name).reduce((n, l) => n + l.qty, 0)
           return (

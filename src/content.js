@@ -64,17 +64,19 @@ export const photos = {
   ],
 }
 
-// Read off the chalkboards behind the counter (Google Maps photo, Nov 2026).
+// Read off the printed table menu (photo, Dec 2026). Prices marked "hand-corrected" were fixed on the card in marker.
 // `pick: true` puts an item on the "House Picks" receipt on the home page. Items without a price show the name only.
-// `flavours: true` on a category lets the order page offer these as an add-on.
-export const flavours = { price: 20, names: ['Vanilla', 'Caramel', 'Hazelnut', 'Irish'] }
-const flavour = `Add a flavour for ₹${flavours.price}: vanilla, caramel, hazelnut or Irish.`
+// `extra` on a category lets the order page offer that add-on with every item in it.
+// Items named "A / B" open a pick-one sheet on the order page.
+const flavours = { label: 'Add a flavour', price: 20, names: ['Hazelnut', 'Caramel', 'Irish Cream', 'Vanilla'] }
+const flavour = `Add a flavour for ₹${flavours.price}: hazelnut, caramel, Irish cream or vanilla.`
+const scoop = { label: 'Add a scoop', price: 20, names: ['Vanilla ice cream'] }
 
 export const menu = [
   {
     name: 'The Coffee Bar',
     desc: flavour,
-    flavours: true,
+    extra: flavours,
     items: [
       { name: 'Espresso', price: 75 },
       { name: 'Doppio', price: 99 },
@@ -85,13 +87,9 @@ export const menu = [
     ],
   },
   {
-    name: 'Beyond Coffee',
-    items: [{ name: 'Hot Chocolate', price: 99 }],
-  },
-  {
     name: 'Chilled Classics',
     desc: flavour,
-    flavours: true,
+    extra: flavours,
     items: [
       { name: 'Classic Cold Coffee', price: 149, pick: true },
       { name: 'Iced Americano', price: 119 },
@@ -99,42 +97,113 @@ export const menu = [
       { name: 'Iced Mocha', price: 149 },
       { name: 'Vietnamese Iced Coffee', price: 159, pick: true },
       { name: 'Spanish Iced Latte', price: 169, pick: true },
+      { name: 'Affogato', price: 125 },
     ],
   },
   {
     name: 'Frappés',
     items: [
-      { name: 'Oreo / Kit-Kat', price: 189 },
-      { name: 'Vanilla / Hazelnut / Caramel / Irish', price: 169 },
+      { name: 'Vanilla / Hazelnut / Caramel / Irish Cream', price: 169 },
+      { name: 'Oreo / KitKat', price: 189 },
     ],
   },
   {
-    // CONFIRM: the counter monitor hides the price and the last flavour(s) on the board
     name: 'Thick Shakes',
-    items: [{ name: 'Oreo' }, { name: 'Blueberry' }, { name: 'Kit-Kat' }, { name: 'Mango' }],
-  },
-  {
-    // CONFIRM: prices (none on the board)
-    name: 'Also Serving',
     items: [
-      { name: 'Croissant Sandwich' },
-      { name: 'Tiramisu' },
-      { name: 'Bun Maska' }, // from their "Tiramisu | Bun Maska" poster, not on the board
-      { name: 'Cheesecake' },
-      { name: 'Waffles' },
-      { name: 'Brownie' },
+      { name: 'Oreo / Blueberry / KitKat / Brownie', price: 135 },
+      { name: 'Mango / Strawberry / Vanilla', price: 99 },
     ],
   },
   {
-    // CONFIRM: prices (none on the board)
-    name: 'Quick Bites',
+    name: 'Beyond the Bean',
+    items: [{ name: 'Classic Hot Chocolate', price: 99 }],
+  },
+  {
+    name: 'The Savoury Side',
     items: [
-      { name: 'Cheese Balls' },
-      { name: 'Nuggets' },
-      { name: 'Spring Rolls' },
-      { name: 'Fingers' },
-      { name: 'Pops' },
-      { name: 'French Fries' },
+      { name: 'French Fries', price: 99 },
+      { name: 'Loaded French Fries', price: 125 },
+      { name: 'Peri-Peri French Fries', price: 109 },
+      { name: 'Veg Chilli Cheese Balls', price: 119 },
+      { name: 'Veg Spring Rolls', price: 125 }, // hand-corrected
+      { name: 'Mushroom Cheese Pockets', price: 129 },
+      { name: 'Paneer Cheese Pockets', price: 129 },
+      { name: 'Paneer Spring Rolls', price: 135 },
+    ],
+  },
+  {
+    name: 'Non-Veg Bites',
+    items: [
+      { name: 'Chicken Nuggets', price: 134 }, // hand-corrected. CONFIRM: reads 134, could be 139
+      { name: 'Peri-Peri Chicken Fingers', price: 139 }, // hand-corrected
+      { name: 'Chicken Cheese Balls', price: 135 },
+      { name: 'Chicken Pops', price: 149 },
+    ],
+  },
+  {
+    name: 'The Sandwich Studio',
+    items: [
+      { name: 'Creamy Mushroom Sandwich', price: 139 },
+      { name: 'Paneer Tandoori Sandwich', price: 139 },
+      { name: 'Cheese Corn Sandwich', price: 139 }, // handwritten onto the card
+      { name: 'Chicken Tandoori Sandwich', price: 159 },
+      { name: 'Creamy Chicken Sandwich', price: 159 },
+    ],
+  },
+  {
+    name: 'The Croissant Collection',
+    items: [
+      { name: 'Chocolate Croissant', price: 129 },
+      { name: 'Creamy Mushroom Croissant Sandwich', price: 169 },
+      { name: 'Tandoori Paneer Croissant Sandwich', price: 169 },
+      { name: 'Creamy Chicken Croissant Sandwich', price: 179 },
+      { name: 'Tandoori Chicken Croissant Sandwich', price: 179 },
+    ],
+  },
+  {
+    name: 'The Waffle Atelier',
+    desc: `Add a scoop of vanilla ice cream to any waffle for ₹${scoop.price}.`,
+    extra: scoop,
+    items: [
+      { name: 'Belgian White Chocolate Twist Waffle', price: 134 },
+      { name: 'DBC, Death by Chocolate', price: 169 },
+      { name: 'French Biscoff Waffle', price: 129 },
+      { name: 'French Nutella Waffle', price: 129 },
+      { name: 'Red Velvet Nutella Waffle', price: 139 },
+      { name: 'Red Velvet White Chocolate Waffle', price: 139 },
+    ],
+  },
+  {
+    name: 'Bun Maska Special',
+    items: [{ name: 'Bun Maska', price: 89 }],
+  },
+  {
+    name: 'The Cheesecake Affair',
+    items: [
+      { name: 'Biscoff Cheesecake', price: 179 },
+      { name: 'Blueberry Cheesecake', price: 169 },
+      { name: 'Classic Cheesecake', price: 149 },
+      { name: 'Mango Cheesecake', price: 159 },
+      { name: 'Nutella Cheesecake', price: 179 },
+      { name: 'Strawberry Cheesecake', price: 159 },
+    ],
+  },
+  {
+    name: 'Brownie Indulgence',
+    items: [
+      { name: 'Classic Brownie', price: 109 }, // hand-corrected
+      { name: 'Brownie with Ice Cream', price: 129 },
+    ],
+  },
+  {
+    name: 'The Tiramisu Collection',
+    items: [
+      { name: 'Biscoff Tiramisu', price: 174 },
+      { name: 'Blueberry Tiramisu', price: 169 },
+      { name: 'Classic Tiramisu', price: 149 },
+      { name: 'Mango Tiramisu', price: 159 },
+      { name: 'Nutella Tiramisu', price: 174 },
+      { name: 'Strawberry Tiramisu', price: 159 },
     ],
   },
 ]
