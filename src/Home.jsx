@@ -62,13 +62,8 @@ export default function Home() {
             <Link to="/menu" className="btn">
               Explore Menu
             </Link>
+            <img className="stamp stamp-home" src="/photos/logo-stamp.webp" alt="" loading="lazy" decoding="async" />
           </div>
-          <span className="sticker sticker-warm" aria-hidden="true">
-            Warm
-          </span>
-          <span className="sticker sticker-fresh" aria-hidden="true">
-            Fresh
-          </span>
         </div>
       </section>
 

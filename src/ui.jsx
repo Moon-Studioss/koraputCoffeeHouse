@@ -88,6 +88,37 @@ export function Nav({ path }) {
   )
 }
 
+// Rubber ink stamp: ring text between rules, a word in the middle, worn by a noise mask.
+// (The home receipt uses the drawn logo stamp, public/photos/logo-stamp.webp, with the same .stamp class.)
+// Ids repeat if two stamps share a page; harmless, the defs are identical.
+export function Stamp({ className, children }) {
+  return (
+    <svg className={`stamp ${className}`} viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <path id="stamp-ring" d="M15 50a35 35 0 1 1 70 0a35 35 0 1 1-70 0" />
+        <filter id="stamp-ink">
+          <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="7" />
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 3" />
+          <feComposite in="SourceGraphic" operator="in" />
+        </filter>
+      </defs>
+      <g filter="url(#stamp-ink)" fill="none" stroke="currentColor">
+        <circle cx="50" cy="50" r="47" strokeWidth="2.4" />
+        <circle cx="50" cy="50" r="43.5" strokeWidth="0.8" />
+        <circle cx="50" cy="50" r="30" strokeWidth="0.8" />
+        <text className="stamp-ring" fill="currentColor" stroke="none">
+          <textPath href="#stamp-ring" textLength="218" lengthAdjust="spacing">
+            FRESHLY BREWED · KORAPUT ·
+          </textPath>
+        </text>
+        <text className="stamp-word" x="50" y="55" textAnchor="middle" fill="currentColor" stroke="none">
+          {children}
+        </text>
+      </g>
+    </svg>
+  )
+}
+
 export function Gallery() {
   const track = useRef(null)
   const next = () => {

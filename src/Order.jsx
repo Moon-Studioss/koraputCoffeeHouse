@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flavours, menu, photos } from './content'
-import { Img, lenis } from './ui'
+import { Img, Stamp, lenis } from './ui'
 import { addLine, changeQty, lineKey, nextToken, totals } from './cart'
 import { useAppMeta, useOrders, useSession } from './orders'
 import './order.css'
@@ -247,9 +247,7 @@ function Ticket({ order, onNew }) {
   }, [order.status])
   return (
     <section className={`o-ticket${order.status === 'ready' ? ' is-ready' : ''}`}>
-      <span className="o-sticker o-paid" aria-hidden="true">
-        Paid
-      </span>
+      <Stamp className="o-paid">PAID</Stamp>
       <p className="o-ticket-label">Order number</p>
       <p className="o-token">#{order.token}</p>
       <h1 className="o-say" aria-live="polite">
