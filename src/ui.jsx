@@ -258,7 +258,9 @@ function Closing({ path }) {
     root.current.querySelectorAll('.slide-all, .cta-title').forEach((el) => once.observe(el))
     const mid = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.target.classList.toggle('in', e.boundingClientRect.top < e.rootBounds.bottom)),
-      { rootMargin: '0px 0px -50% 0px' },
+      // root: document, not the default: inside another site's iframe (a portfolio preview) the default root
+      // ignores rootMargin and leaves rootBounds null, so the footer word never showed
+      { root: document, rootMargin: '0px 0px -50% 0px' },
     )
     root.current.querySelectorAll('.cta, .footer').forEach((el) => mid.observe(el))
     return () => {
