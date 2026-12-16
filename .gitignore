@@ -1,0 +1,18 @@
+# dependencies and build output
+node_modules
+dist
+
+# full-size original photos; the site uses the web copies in public/photos
+images/
+
+# local tool, test and editor files
+.claude/settings.local.json
+.playwright-mcp
+.vscode/
+.idea/
+.DS_Store
+*.log
+
+# secrets
+.env
+.env.*
