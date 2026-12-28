@@ -7,6 +7,23 @@
     <meta name="description" content="Koraput Coffee House on Semiliguda main road. Coffee, tiramisu, bun maska, and chess on the tables." />
     <meta name="theme-color" content="#482820" />
     <link rel="icon" href="/photos/logo.png" />
+    <script>
+      // Splash (see below): decide whether it plays, and fetch its pictures before anything else. Phones get the small "-m" copies.
+      ;(() => {
+        if (/^\/order(\/|$)/.test(location.pathname)) return
+        try {
+          if (sessionStorage.splash) return
+          sessionStorage.splash = 1
+        } catch {} // storage blocked (some iframes): just play it
+        const size = matchMedia('(max-width: 999px)').matches ? '-m' : ''
+        window.splashPics = {}
+        for (const n of ['bean', 'glow', 'logo']) {
+          const i = new Image()
+          i.fetchPriority = 'high'
+          i.src = splashPics[n] = `/photos/splash-${n}${size}.webp`
+        }
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..900,100&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" />
@@ -16,7 +33,7 @@
     <!--
       Splash, "The Crack": a bean drops in, its crease glows, it splits around the logo, then the camera pushes in and dissolves to the site.
       Lives here, not in React, so it is on screen from the first paint. Plays once per visit; never on the QR pages (/order...).
-      The <template> keeps its images from downloading when it doesn't play.
+      The script in <head> decides whether it plays and starts its downloads, so nothing is fetched when it doesn't.
     -->
     <style>
       .splash {
@@ -90,25 +107,23 @@
       <div class="splash" aria-hidden="true" data-lenis-prevent>
         <div class="splash-scene">
           <div class="splash-glow"></div>
-          <img class="splash-logo" src="/photos/splash-logo.webp" alt="" />
+          <img class="splash-logo" data-pic="logo" alt="" />
           <div class="splash-bean">
-            <img class="splash-half l" src="/photos/splash-bean.webp" alt="" />
-            <img class="splash-half r" src="/photos/splash-bean.webp" alt="" />
-            <img class="splash-crease" src="/photos/splash-glow.webp" alt="" />
+            <img class="splash-half l" data-pic="bean" alt="" />
+            <img class="splash-half r" data-pic="bean" alt="" />
+            <img class="splash-crease" data-pic="glow" alt="" />
           </div>
         </div>
       </div>
     </template>
     <script>
       ;(() => {
-        if (/^\/order(\/|$)/.test(location.pathname)) return
-        try {
-          if (sessionStorage.splash) return
-          sessionStorage.splash = 1
-        } catch {} // storage blocked (some iframes): just play it
+        if (!window.splashPics) return
         const root = document.documentElement
         document.body.append(document.getElementById('splash').content.cloneNode(true))
         const el = document.querySelector('.splash')
+        const pics = [...el.querySelectorAll('img')]
+        for (const i of pics) i.src = splashPics[i.dataset.pic]
 
         const reveal = () => root.classList.remove('splashing')
         const end = () => {
@@ -128,8 +143,8 @@
         el.addEventListener('animationend', (e) => e.animationName === 'splash-open' && end())
 
         // Start once the pictures are ready. On a connection too slow for that, go straight to the site.
-        const ready = Promise.all([...el.querySelectorAll('img')].map((i) => i.decode()))
-        const late = new Promise((_, no) => setTimeout(no, 3000))
+        const ready = Promise.all(pics.map((i) => i.decode()))
+        const late = new Promise((_, no) => setTimeout(no, 1500))
         Promise.race([ready, late]).then(() => el.classList.add('go'), skip)
       })()
     </script>
