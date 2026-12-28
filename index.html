@@ -13,6 +13,126 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      Splash, "The Crack": a bean drops in, its crease glows, it splits around the logo, then the camera pushes in and dissolves to the site.
+      Lives here, not in React, so it is on screen from the first paint. Plays once per visit; never on the QR pages (/order...).
+      The <template> keeps its images from downloading when it doesn't play.
+    -->
+    <style>
+      .splash {
+        --bean: min(54vh, 84vw); /* bean height; everything else follows it */
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        overflow: hidden;
+        cursor: pointer;
+        transition: opacity 0.25s;
+      }
+      .splash.skip { opacity: 0; pointer-events: none; }
+      .splash:not(.go) * { animation-play-state: paused !important; }
+      .splash-scene { position: absolute; inset: 0; background: radial-gradient(circle, #6b3f30, #482820 45%, #2c1610); }
+      .splash-glow, .splash-logo, .splash-bean { position: absolute; inset: 0; margin: auto; }
+      .splash-glow {
+        width: calc(var(--bean) * 1.9);
+        height: calc(var(--bean) * 1.9);
+        left: 50%;
+        margin-left: calc(var(--bean) * -0.95);
+        background: radial-gradient(closest-side, #febd02, #febd0288 40%, #febd0000);
+      }
+      .splash-logo { width: calc(var(--bean) * 0.78); height: calc(var(--bean) * 0.78); }
+      .splash-bean { width: calc(var(--bean) * 0.68); height: var(--bean); }
+      .splash-half { position: absolute; inset: 0; width: 100%; height: 100%; }
+      /* Both halves are the same photo, cut along its crease. The left one runs a hair over so no seam shows. */
+      .splash-half.l { clip-path: polygon(0 0, 56.1% -0.6%, 54.1% 7.8%, 54.3% 9.6%, 53.3% 14.3%, 54.1% 21.2%, 56.1% 25.3%, 56.1% 33.4%, 55.5% 41.6%, 54.5% 48.4%, 52.5% 53.9%, 51.3% 60.7%, 51.1% 67.5%, 52.5% 71.6%, 51.3% 77.1%, 52.1% 82.5%, 53.7% 87.3%, 56.1% 90.7%, 61.3% 100.3%, 0 100%); }
+      .splash-half.r { clip-path: polygon(100% 0, 55.9% -0.6%, 53.9% 7.8%, 54.1% 9.6%, 53.1% 14.3%, 53.9% 21.2%, 55.9% 25.3%, 55.9% 33.4%, 55.3% 41.6%, 54.3% 48.4%, 52.3% 53.9%, 51.1% 60.7%, 50.9% 67.5%, 52.3% 71.6%, 51.1% 77.1%, 51.9% 82.5%, 53.5% 87.3%, 55.9% 90.7%, 61.1% 100.3%, 100% 100%); }
+      /* Ember light, made from the bean photo itself: only the dark gaps in its crack are lit. */
+      .splash-crease { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .splash-bean { animation: splash-drop 0.8s both; }
+        .splash-crease { animation: splash-ember 0.65s 0.8s ease-in-out both, splash-out 0.15s 1.45s forwards; }
+        .splash-half { animation: splash-split 0.9s 1.45s cubic-bezier(0.2, 0.9, 0.3, 1) forwards, splash-pass 1s 3.1s cubic-bezier(0.6, 0, 0.8, 0.5) forwards; }
+        .splash-half.l { --x: calc(var(--bean) * -0.42); --turn: -9deg; --go: calc(var(--bean) * -0.4); }
+        .splash-half.r { --x: calc(var(--bean) * 0.42); --turn: 9deg; --go: calc(var(--bean) * 0.4); }
+        .splash-glow { animation: splash-bloom 1s 1.45s ease-out both; }
+        .splash-logo { animation: splash-turn 0.9s 1.47s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+        /* The camera: everything grows together, and the halves drift outwards as they pass, being nearer. */
+        .splash-scene { animation: splash-zoom 1s 3.1s cubic-bezier(0.6, 0, 0.8, 0.5) forwards, splash-open 0.5s 3.6s ease-in-out forwards; }
+        /* The home page's own opening waits for the fade. */
+        .splashing .reveal { animation-play-state: paused; }
+      }
+      .splashing { overflow: hidden; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .splash-bean, .splash-glow { display: none; }
+        .splash-scene { animation: splash-open 0.3s 1.3s forwards; }
+        .splash-logo { animation: splash-in 0.3s both; }
+      }
+
+      @keyframes splash-drop {
+        0% { transform: translateY(-80vh) rotate(-40deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+        55% { transform: rotate(7deg) scale(1.04, 0.95); }
+        75% { transform: translateY(-2%) rotate(-4deg); }
+        90% { transform: rotate(1.5deg); }
+        100% { transform: none; }
+      }
+      @keyframes splash-ember { from { opacity: 0; clip-path: inset(45% 0); } to { clip-path: inset(0); } }
+      @keyframes splash-split { to { translate: var(--x); rotate: var(--turn); } }
+      @keyframes splash-pass { to { transform: translateX(var(--go)); } }
+      @keyframes splash-zoom { to { transform: scale(4.5); } }
+      @keyframes splash-open { to { opacity: 0; } }
+      @keyframes splash-bloom { from { transform: scale(0); } }
+      @keyframes splash-turn { from { transform: scale(0.3) rotate(-50deg); opacity: 0; } 30% { opacity: 1; } }
+      @keyframes splash-in { from { opacity: 0; } }
+      @keyframes splash-out { to { opacity: 0; } }
+    </style>
+    <template id="splash">
+      <div class="splash" aria-hidden="true" data-lenis-prevent>
+        <div class="splash-scene">
+          <div class="splash-glow"></div>
+          <img class="splash-logo" src="/photos/splash-logo.webp" alt="" />
+          <div class="splash-bean">
+            <img class="splash-half l" src="/photos/splash-bean.webp" alt="" />
+            <img class="splash-half r" src="/photos/splash-bean.webp" alt="" />
+            <img class="splash-crease" src="/photos/splash-glow.webp" alt="" />
+          </div>
+        </div>
+      </div>
+    </template>
+    <script>
+      ;(() => {
+        if (/^\/order(\/|$)/.test(location.pathname)) return
+        try {
+          if (sessionStorage.splash) return
+          sessionStorage.splash = 1
+        } catch {} // storage blocked (some iframes): just play it
+        const root = document.documentElement
+        document.body.append(document.getElementById('splash').content.cloneNode(true))
+        const el = document.querySelector('.splash')
+
+        const reveal = () => root.classList.remove('splashing')
+        const end = () => {
+          reveal()
+          el.remove()
+          removeEventListener('keydown', skip)
+        }
+        const skip = () => {
+          reveal()
+          el.classList.add('skip')
+          setTimeout(end, 250)
+        }
+        root.classList.add('splashing')
+        el.addEventListener('click', skip)
+        addEventListener('keydown', skip)
+        el.addEventListener('animationstart', (e) => e.animationName === 'splash-open' && reveal())
+        el.addEventListener('animationend', (e) => e.animationName === 'splash-open' && end())
+
+        // Start once the pictures are ready. On a connection too slow for that, go straight to the site.
+        const ready = Promise.all([...el.querySelectorAll('img')].map((i) => i.decode()))
+        const late = new Promise((_, no) => setTimeout(no, 3000))
+        Promise.race([ready, late]).then(() => el.classList.add('go'), skip)
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
